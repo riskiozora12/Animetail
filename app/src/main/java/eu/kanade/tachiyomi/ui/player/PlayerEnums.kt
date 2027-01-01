@@ -60,7 +60,7 @@ enum class VideoAspect(val titleRes: StringResource) {
  */
 enum class VideoDiskCache(val stringRes: StringResource) {
     /** Kept between plays, up to the size the user chose. */
-    Animetail(stringRes = TLMR.strings.video_disk_cache_animetail),
+    Animetail(stringRes = TLMR.strings.video_disk_cache_tachirust),
 
     /** mpv's own `cache-on-disk`, a temporary file that goes away with the video. */
     Mpv(stringRes = TLMR.strings.video_disk_cache_mpv),
