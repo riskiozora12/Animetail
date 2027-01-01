@@ -2,14 +2,14 @@ package eu.kanade.tachiyomi.crash
 
 import android.content.Context
 import android.content.Intent
+import eu.kanade.tachiyomi.util.CrashLogDownload
+import eu.kanade.tachiyomi.util.system.FileLogcatLogger
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-import eu.kanade.tachiyomi.util.CrashLogDownload
-import eu.kanade.tachiyomi.util.system.FileLogcatLogger
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat

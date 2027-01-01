@@ -68,6 +68,7 @@ object DatabaseBindings {
                 databaseRepository.isMigrating.value = version in 1..<Database.Schema.version
             },
             onOpen = {
+                dropLegacyNotNullColumns()
                 databaseRepository.isMigrating.value = false
             },
         )
@@ -147,6 +148,34 @@ object DatabaseBindings {
     @SingleIn(AppScope::class)
     fun providesAnimeDatabase(handler: AnimeDatabaseHandler): AnimeDatabase {
         return (handler as AndroidAnimeDatabaseHandler).db
+    }
+}
+
+/**
+ * A database overwritten from TachiRust 2.1.7 carries extra manga/chapter
+ * columns that are NOT NULL without a default and that this codebase never
+ * writes, so the first insert of a new manga or chapter would crash with a
+ * NOT NULL constraint failure. Drop those columns; on a fresh database (or
+ * after the first repair) each statement fails harmlessly and is ignored.
+ * The scanlator list itself is converted by migration 66 before this runs.
+ */
+internal suspend fun SqlDriver.dropLegacyNotNullColumns() {
+    val legacyColumns = listOf(
+        "manga" to "remote_alt_titles",
+        "manga" to "remote_external_links",
+        "manga" to "remote_extra_info",
+        "manga" to "remote_trackers",
+        "manga" to "remote_stats",
+        "chapter" to "remote_scanlators",
+        "chapter" to "remote_content_access",
+        "chapter" to "remote_stats",
+        "chapter" to "remote_has_music",
+    )
+    for ((table, column) in legacyColumns) {
+        try {
+            execute(null, "ALTER TABLE $table DROP COLUMN $column", 0).await()
+        } catch (_: SQLException) {
+        }
     }
 }
 
