@@ -131,13 +131,14 @@ class EpisodeLoader {
             val priority = HosterPriority(preferences.hosterPriority().get(), preferences.disabledHosters().get())
             return if (hosters.singleOrNull()?.hosterName == Hoster.NO_HOSTER_LIST) {
                 hosters.map { hoster ->
-                    hoster.copy(videoList = hoster.videoList?.let { priority.sortVideosWithoutHosters(it) })
+                    // The videos are already here, so a lazy placeholder would only block playback.
+                    hoster.copy(
+                        lazy = false,
+                        videoList = hoster.videoList?.let { priority.sortVideosWithoutHosters(it) },
+                    )
                 }
             } else {
-                // Disabled hosters become lazy: they are only extracted when tapped in the player.
-                priority.sort(hosters) { it.hosterName }.map { hoster ->
-                    if (priority.isDisabled(hoster.hosterName)) hoster.copy(lazy = true) else hoster
-                }
+                priority.sort(hosters) { it.hosterName }.withDisabledLazy(priority)
             }
         }
 
@@ -327,6 +328,25 @@ class EpisodeLoader {
 
                 HosterState.Error(hoster.hosterName)
             }
+        }
+    }
+}
+
+/**
+ * Disabled hosters become lazy: they are only extracted when tapped in the player.
+ *
+ * If that leaves no enabled hoster to extract automatically — an extension (or a cached list
+ * from before it was fixed) marking every hoster lazy — the enabled ones are un-lazied instead,
+ * so playback can still start and fall back in priority order. Disabled hosters stay lazy, and
+ * when every hoster is disabled nothing autoplays, as the user asked.
+ */
+internal fun List<Hoster>.withDisabledLazy(priority: HosterPriority): List<Hoster> {
+    val hasAutoplayable = any { !it.lazy && !priority.isDisabled(it.hosterName) }
+    return map { hoster ->
+        when {
+            priority.isDisabled(hoster.hosterName) -> hoster.copy(lazy = true)
+            hasAutoplayable -> hoster
+            else -> hoster.copy(lazy = false)
         }
     }
 }
