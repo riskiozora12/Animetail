@@ -544,6 +544,14 @@ abstract class HttpSource : CatalogueSource {
      * @since komikku/extensions-lib 1.6
      * @param response the response from the site.
      */
-    protected open fun relatedMangaListParse(response: Response): List<SManga> = popularMangaParse(response).mangas
+    protected open fun relatedMangaListParse(response: Response): List<SManga> =
+        try {
+            popularMangaParse(response).mangas
+        } catch (_: AbstractMethodError) {
+            // Suspend-only extensions never implement the legacy parse methods.
+            emptyList()
+        } catch (_: UnsupportedOperationException) {
+            emptyList()
+        }
     // KMK <--
 }

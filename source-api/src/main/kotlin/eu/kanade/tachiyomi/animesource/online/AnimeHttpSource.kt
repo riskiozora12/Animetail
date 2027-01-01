@@ -350,7 +350,15 @@ abstract class AnimeHttpSource : AnimeCatalogueSource {
      * @since komikku/extensions-lib 1.6
      * @param response the response from the site.
      */
-    protected open fun relatedAnimeListParse(response: Response): List<SAnime> = popularAnimeParse(response).animes
+    protected open fun relatedAnimeListParse(response: Response): List<SAnime> =
+        try {
+            popularAnimeParse(response).animes
+        } catch (_: AbstractMethodError) {
+            // Suspend-only extensions never implement the legacy parse methods.
+            emptyList()
+        } catch (_: UnsupportedOperationException) {
+            emptyList()
+        }
     protected open fun relatedMangaListParse(response: Response) = relatedAnimeListParse(response)
     // KMK <--
 
