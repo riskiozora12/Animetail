@@ -12,14 +12,16 @@ DROP VIEW IF EXISTS libraryView;
 DROP VIEW IF EXISTS historyView;
 
 UPDATE chapter
-SET remote_scanlator = CASE
-    WHEN remote_scanlators IS NULL OR json_valid(remote_scanlators) = 0
-        OR json_type(remote_scanlators) != 'array' THEN NULL
-    ELSE (
-        SELECT nullif(group_concat(value, ', '), '')
-        FROM (SELECT value FROM json_each(remote_scanlators) ORDER BY key)
-    )
-END;
+SET remote_scanlator = (
+    SELECT nullif(group_concat(value, ', '), '')
+    FROM (SELECT value FROM json_each(chapter.remote_scanlators) ORDER BY key)
+)
+WHERE json_valid(remote_scanlators) = 1 AND json_type(remote_scanlators) = 'array';
+
+UPDATE chapter
+SET remote_scanlator = NULL
+WHERE remote_scanlators IS NULL OR json_valid(remote_scanlators) = 0
+    OR json_type(remote_scanlators) != 'array';
 
 UPDATE chapter
 SET remote_chapter_number = CASE
