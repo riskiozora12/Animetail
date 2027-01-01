@@ -12,7 +12,7 @@ import tachiyomi.core.common.util.system.logcat
 
 /**
  * TachiRust overwrite on the anime base: seed our own extension store
- * active by default. Existing installs already carry the store row in
+ * active by default, checked every launch so an offline first run retries. Existing installs already carry the store row in
  * extension_store; never overwrite its real signing key.
  */
 @Inject
@@ -20,7 +20,7 @@ import tachiyomi.core.common.util.system.logcat
 class SeedOwnStoreMigration(
     private val mangaRepository: MangaExtensionStoreRepository,
 ) : Migration {
-    override val version: Float = 149f
+    override val version: Float = Migration.ALWAYS
 
     override suspend fun invoke(migrationContext: MigrationContext): Boolean = withIOContext {
         try {
