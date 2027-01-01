@@ -43,8 +43,12 @@ internal object AnimeExtensionLoader {
     private const val METADATA_SOURCE_FACTORY = "tachiyomi.animeextension.factory"
     private const val METADATA_NAME = "tachiyomix.name"
     private const val METADATA_NAME_ALT = "tachiyomi.animeextension.name"
+
+    // Current Yuzono/Aniyomi extensions (ext lib 16) ship aniyomix.* keys.
+    private const val METADATA_NAME_ANIYOMIX = "aniyomix.name"
     private const val METADATA_EXTENSION_LIB = "tachiyomix.extensionLib"
     private const val METADATA_EXTENSION_LIB_ALT = "tachiyomi.animeextension.lib"
+    private const val METADATA_EXTENSION_LIB_ANIYOMIX = "aniyomix.extensionLib"
     private const val METADATA_NSFW = "tachiyomi.animeextension.nsfw"
     private val METADATA_CONTENT_WARNINGS = listOf(
         "tachiyomix.contentWarning",
@@ -53,6 +57,7 @@ internal object AnimeExtensionLoader {
     )
     private const val METADATA_TORRENT = "tachiyomi.animeextension.torrent"
     private const val METADATA_TORRENT_ALT = "tachiyomi.animeextension.hasTorrent"
+    private const val METADATA_TORRENT_ANIYOMIX = "aniyomix.torrent"
 
     private val SUPPORTED_LIB_VERSIONS = listOf(14.0, 16.0, 17.0)
 
@@ -344,6 +349,7 @@ internal object AnimeExtensionLoader {
         val pkgName = pkgInfo.packageName
 
         val extName = metaData?.getString(METADATA_NAME)
+            ?: metaData?.getString(METADATA_NAME_ANIYOMIX)
             ?: metaData?.getString(METADATA_NAME_ALT)
             ?: appInfo?.let { pkgManager.getApplicationLabel(it).toString().substringAfter("Animetail: ") }
             ?: pkgName
@@ -399,6 +405,7 @@ internal object AnimeExtensionLoader {
         // Validate lib version
         val libVersion = (
             metaData.getInt(METADATA_EXTENSION_LIB).takeUnless { it == 0 }?.toDouble()
+                ?: metaData.getInt(METADATA_EXTENSION_LIB_ANIYOMIX).takeUnless { it == 0 }?.toDouble()
                 ?: metaData.getInt(METADATA_EXTENSION_LIB_ALT).takeUnless { it == 0 }?.toDouble()
                 ?: metaData.getFloat(METADATA_EXTENSION_LIB_ALT).takeUnless { it == 0.0f }?.toString()?.toDoubleOrNull()
                 ?: metaData.getFloat(METADATA_EXTENSION_LIB).takeUnless { it == 0.0f }?.toString()?.toDoubleOrNull()
@@ -430,7 +437,9 @@ internal object AnimeExtensionLoader {
             )
         }
 
-        val isTorrent = metaData.getInt(METADATA_TORRENT) == 1 || metaData.getInt(METADATA_TORRENT_ALT) == 1
+        val isTorrent = metaData.getInt(METADATA_TORRENT) == 1 ||
+            metaData.getInt(METADATA_TORRENT_ALT) == 1 ||
+            metaData.getBoolean(METADATA_TORRENT_ANIYOMIX)
 
         // Everything above is cheap to check again, everything below isn't. Nothing about this apk
         // changed and it still passes, so keep the sources that are already registered for it.
