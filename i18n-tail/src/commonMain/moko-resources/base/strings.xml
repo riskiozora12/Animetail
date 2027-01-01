@@ -1842,6 +1842,7 @@
     <string name="cast_disabled">Cast is disabled in the player settings</string>
     <string name="action_confirm_color">Confirm color</string>
     <string name="crash_logs_unavailable">Couldn\'t get the logs</string>
+    <string name="crash_logs_saved_to_downloads">Crash log saved to Download/%1$s</string>
     <string name="series_format">Series</string>
     <string name="sync_library_up_to_date">Library synced</string>
     <string name="sync_remote_data_updated">Library uploaded to the server</string>

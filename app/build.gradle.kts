@@ -28,7 +28,7 @@ android {
     defaultConfig {
         applicationId = "eu.kanade.tachiyomi.sy.rust"
 
-        versionCode = 149
+        versionCode = 150
         versionName = "2.2.0"
 
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")

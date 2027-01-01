@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.offsetAt
 import kotlinx.datetime.toLocalDateTime
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.lang.withNonCancellableContext
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.i18n.tail.TLMR
@@ -48,6 +49,19 @@ class CrashLogUtil(
 
             val logPriority = if (networkPreferences.verboseLogging.get()) "V" else "E"
             Runtime.getRuntime().exec("logcat *:$logPriority -d -v year -v zone -f ${file.absolutePath}").waitFor()
+
+            // Also keep a copy in the public Download folder, where it can be
+            // found with a file manager without the share sheet
+            val savedName = CrashLogDownload.save(context, CrashLogDownload.fileName()) { out ->
+                file.inputStream().use { it.copyTo(out) }
+            }
+            if (savedName != null) {
+                withUIContext {
+                    context.toast(
+                        context.stringResource(TLMR.strings.crash_logs_saved_to_downloads, savedName),
+                    )
+                }
+            }
 
             val uri = file.getUriCompat(context)
             context.startActivity(uri.toShareIntent(context, "text/plain"))

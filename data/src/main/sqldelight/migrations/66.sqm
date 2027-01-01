@@ -1,0 +1,143 @@
+-- TachiRust overwrite repair: 65.sqm added the new columns but left the old
+-- views in place, so the first updatesView query crashed with
+-- "no such column: scanlator" (old view exposes scanlators/categories/
+-- remote_number, this codebase queries scanlator/category/
+-- remote_chapter_number). Recreate the three views with the definitions in
+-- view/*.sq, redo the chapter backfills from the old column formats
+-- (remote_scanlators is a JSON list, remote_number is text that can be
+-- 'nan' or other garbage), and fill NULLs in columns this codebase reads
+-- as NOT NULL. Idempotent: safe on a database that already ran 65.sqm.
+DROP VIEW IF EXISTS updatesView;
+DROP VIEW IF EXISTS libraryView;
+DROP VIEW IF EXISTS historyView;
+
+UPDATE chapter
+SET remote_scanlator = CASE
+    WHEN remote_scanlators IS NULL OR json_valid(remote_scanlators) = 0
+        OR json_type(remote_scanlators) != 'array' THEN NULL
+    ELSE nullif(
+        (
+            SELECT group_concat(value, ', ')
+            FROM (SELECT value FROM json_each(remote_scanlators) ORDER BY key)
+        ),
+        ''
+    )
+END;
+
+UPDATE chapter
+SET remote_chapter_number = CASE
+    WHEN remote_number IS NULL THEN -1
+    WHEN trim(remote_number) GLOB '*[^0-9.-]*' THEN -1
+    WHEN trim(remote_number) IN ('', '-', '.', '-.') THEN -1
+    WHEN length(trim(remote_number)) - length(replace(trim(remote_number), '.', '')) > 1 THEN -1
+    ELSE CAST(trim(remote_number) AS REAL)
+END;
+
+UPDATE chapter SET remote_date_upload = 0 WHERE remote_date_upload IS NULL;
+UPDATE manga SET state_cover_last_modified = 0 WHERE state_cover_last_modified IS NULL;
+UPDATE manga_track SET start_date = 0 WHERE start_date IS NULL;
+UPDATE manga_track SET finish_date = 0 WHERE finish_date IS NULL;
+
+CREATE VIEW libraryView AS
+SELECT
+    M.*,
+    coalesce(C.total, 0) AS totalCount,
+    coalesce(C.readCount, 0) AS readCount,
+    coalesce(C.latestUpload, 0) AS latestUpload,
+    coalesce(C.fetchedAt, 0) AS chapterFetchedAt,
+    coalesce(
+        CASE WHEN EXISTS (SELECT 0 FROM excluded_scanlator WHERE excluded_scanlator.manga_id = M.id)
+        THEN (
+            SELECT max(history.read_at)
+            FROM history
+            JOIN chapter
+            ON chapter.id = history.chapter_id
+            WHERE history.manga_id = M.id
+            AND NOT EXISTS (
+                SELECT 0 FROM excluded_scanlator
+                WHERE excluded_scanlator.manga_id = M.id
+                AND excluded_scanlator.scanlator = chapter.remote_scanlator
+            )
+        )
+        ELSE (SELECT max(history.read_at) FROM history WHERE history.manga_id = M.id)
+        END,
+        0
+    ) AS lastRead,
+    coalesce(C.bookmarkCount, 0) AS bookmarkCount,
+    coalesce(MC.category_id, 0) AS category
+FROM manga M
+LEFT JOIN (
+    SELECT
+        chapter.manga_id,
+        count(*) AS total,
+        sum(user_read) AS readCount,
+        coalesce(max(CASE WHEN chapter.user_date_upload_override > 0 THEN chapter.user_date_upload_override ELSE chapter.remote_date_upload END), 0) AS latestUpload,
+        coalesce(max(chapter.state_date_fetch), 0) AS fetchedAt,
+        sum(chapter.user_bookmark) AS bookmarkCount
+    FROM chapter
+    LEFT JOIN excluded_scanlator
+    ON chapter.manga_id = excluded_scanlator.manga_id
+    AND chapter.remote_scanlator = excluded_scanlator.scanlator
+    WHERE excluded_scanlator.scanlator IS NULL
+    AND chapter.manga_id IN (SELECT id FROM manga WHERE user_favorite_at IS NOT NULL)
+    GROUP BY chapter.manga_id
+) AS C
+ON M.id = C.manga_id
+LEFT JOIN manga_category AS MC
+ON MC.manga_id = M.id
+WHERE M.user_favorite_at IS NOT NULL;
+
+CREATE VIEW updatesView AS
+SELECT
+    manga.id AS mangaId,
+    manga.remote_title AS mangaTitle,
+    chapter.id AS chapterId,
+    chapter.remote_name AS chapterName,
+    chapter.remote_scanlator AS scanlator,
+    chapter.remote_url AS chapterUrl,
+    chapter.user_read AS read,
+    chapter.user_bookmark AS bookmark,
+    chapter.user_last_page_read AS lastPageRead,
+    manga.source_id AS sourceId,
+    manga.user_favorite_at IS NOT NULL AS favorite,
+    manga.remote_cover AS thumbnailUrl,
+    manga.state_cover_last_modified AS coverLastModified,
+    CASE WHEN chapter.user_date_upload_override > 0 THEN chapter.user_date_upload_override ELSE chapter.remote_date_upload END AS dateUpload,
+    chapter.state_date_fetch AS dateFetch,
+    excluded_scanlator.scanlator AS excludedScanlator
+FROM manga JOIN chapter
+ON manga.id = chapter.manga_id
+LEFT JOIN excluded_scanlator
+ON manga.id = excluded_scanlator.manga_id
+AND chapter.remote_scanlator = excluded_scanlator.scanlator
+WHERE user_favorite_at IS NOT NULL
+AND state_date_fetch > user_favorite_at
+ORDER BY state_date_fetch DESC;
+
+CREATE VIEW historyView AS
+SELECT
+    history.id AS id,
+    manga.id AS mangaId,
+    chapter.id AS chapterId,
+    manga.remote_title AS title,
+    manga.remote_cover AS thumbnailUrl,
+    manga.source_id AS sourceId,
+    manga.user_favorite_at IS NOT NULL AS favorite,
+    manga.state_cover_last_modified AS coverLastModified,
+    chapter.remote_chapter_number AS chapterNumber,
+    chapter.user_last_page_read AS lastPageRead,
+    history.read_at AS readAt,
+    history.read_duration AS readDuration,
+    max_read.read_at AS maxReadAt,
+    max_read.chapter_id AS maxReadAtChapterId
+FROM manga
+JOIN chapter
+ON manga.id = chapter.manga_id
+JOIN history
+ON chapter.id = history.chapter_id
+JOIN (
+    SELECT manga_id, chapter_id, MAX(read_at) AS read_at
+    FROM history
+    GROUP BY manga_id
+) AS max_read
+ON chapter.manga_id = max_read.manga_id;

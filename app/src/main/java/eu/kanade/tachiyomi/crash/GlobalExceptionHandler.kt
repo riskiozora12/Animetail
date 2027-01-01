@@ -8,9 +8,12 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import eu.kanade.tachiyomi.util.CrashLogDownload
+import eu.kanade.tachiyomi.util.system.FileLogcatLogger
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import java.io.IOException
 
 class GlobalExceptionHandler private constructor(
     private val applicationContext: Context,
@@ -30,9 +33,27 @@ class GlobalExceptionHandler private constructor(
     }
 
     override fun uncaughtException(thread: Thread, exception: Throwable) {
-        logcat(priority = LogPriority.ERROR, throwable = exception)
-        launchActivity(applicationContext, activityToBeLaunched, exception)
-        defaultHandler.uncaughtException(thread, exception)
+        try {
+            logcat(priority = LogPriority.ERROR, throwable = exception)
+            saveCrashLogToDownloads(exception)
+            launchActivity(applicationContext, activityToBeLaunched, exception)
+        } catch (_: Throwable) {
+            // The handler itself must never swallow the original crash
+        } finally {
+            defaultHandler.uncaughtException(thread, exception)
+        }
+    }
+
+    private fun saveCrashLogToDownloads(exception: Throwable) {
+        CrashLogDownload.save(applicationContext, CrashLogDownload.fileName()) { out ->
+            out.write(exception.stackTraceToString().toByteArray())
+            out.write("\n\n--- App log\n".toByteArray())
+            try {
+                FileLogcatLogger.copyForSharing(applicationContext, out)
+            } catch (e: IOException) {
+                out.write("Could not read the app log: $e\n".toByteArray())
+            }
+        }
     }
 
     private fun launchActivity(
