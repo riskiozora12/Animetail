@@ -160,7 +160,7 @@ fun AboutScreen() {
                     title = stringResource(MR.strings.help_translate),
                     onPreferenceClick = {
                         uriHandler.openUri(
-                            "https://aniyomi.org/docs/contribute#translation",
+                            "https://github.com/riskiozora12/tachiris",
                         )
                     },
                 )
@@ -176,7 +176,7 @@ fun AboutScreen() {
             item {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.privacy_policy),
-                    onPreferenceClick = { uriHandler.openUri("https://aniyomi.org/privacy/") },
+                    onPreferenceClick = { uriHandler.openUri("https://github.com/riskiozora12/tachiris") },
                 )
             }
 

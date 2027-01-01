@@ -30,7 +30,7 @@ fun migrateMangaSourceTab(): TabContent {
                 title = stringResource(MR.strings.migration_help_guide),
                 icon = MaterialSymbols.AutoMirroredRounded.Help,
                 onClick = {
-                    uriHandler.openUri("https://aniyomi.org/help/guides/source-migration/")
+                    uriHandler.openUri("https://github.com/riskiozora12/tachiris")
                 },
             ),
         ),

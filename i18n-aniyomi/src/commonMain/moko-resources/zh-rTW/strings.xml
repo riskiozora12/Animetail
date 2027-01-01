@@ -152,7 +152,7 @@
     <string name="default_anime_category">預設動漫類別</string>
     <string name="pref_manga_library_update_categories_details">類別同時屬於「排除」及「包含」的作品，將不會自動更新。</string>
     <string name="pref_anime_library_update_categories_details">同時出現在包含的/被排除的分類中，則不會進行更新。</string>
-    <string name="unofficial_extension_message_aniyomi">此擴充功能不是來自官方列表。</string>
+    <string name="unofficial_extension_message_tachirust">此擴充功能不是來自官方列表。</string>
     <string name="unofficial_anime_extension_message">此擴充套件不屬於官方清單內。</string>
     <string name="episode_download_progress">%1$d%%</string>
     <string name="pref_remove_exclude_categories_manga">排除的類別</string>
@@ -263,7 +263,7 @@
     <string name="unseen">未看</string>
     <string name="label_manga_extension_repos">漫畫擴充庫</string>
     <string name="label_anime_extension_repos">動漫擴充庫</string>
-    <string name="onboarding_storage_action_create_folder">建立預設的 Aniyomi 資料夾</string>
+    <string name="onboarding_storage_action_create_folder">建立預設的 TachiRust 資料夾</string>
     <string name="download_speed_limit">下載速度限制</string>
     <string name="download_speed_limit_hint">設定為 0 以停用速度限制。</string>
 </resources>

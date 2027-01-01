@@ -224,7 +224,8 @@ internal object AnimeExtensionLoader {
     suspend fun loadExtensionFromPkgName(context: Context, pkgName: String): AnimeExtension.Installed? {
         val extensionPackage = getAnimeExtensionInfoFromPkgName(context, pkgName)
         if (extensionPackage == null) {
-            logcat(LogPriority.ERROR) { "Extension package is not found ($pkgName)" }
+            // Both receivers hear every package event; the other kind is not an error.
+            logcat(LogPriority.DEBUG) { "Extension package is not found ($pkgName)" }
             return null
         }
 
@@ -540,7 +541,7 @@ internal object AnimeExtensionLoader {
             // KMK -->
             signatureHash = signatures.last(),
             repoName = when {
-                isOfficiallySigned(signatures) -> "Animetail"
+                isOfficiallySigned(signatures) -> "TachiRust"
 
                 else -> repos.firstOrNull { repo ->
                     signatures.all { it == repo.signingKey }

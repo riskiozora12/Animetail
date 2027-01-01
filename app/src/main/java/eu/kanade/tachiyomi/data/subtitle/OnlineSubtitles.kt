@@ -124,7 +124,7 @@ class OnlineSubtitles(
     }
 
     internal companion object {
-        private const val USER_AGENT = "Animetail v${BuildConfig.VERSION_NAME}"
+        private const val USER_AGENT = "TachiRust v${BuildConfig.VERSION_NAME}"
         private val AUTOMATIC_TIMEOUT = 60.seconds
         private val PROVIDER_TIMEOUT = 30.seconds
 

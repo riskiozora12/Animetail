@@ -201,7 +201,7 @@ fun repoResId(signingKey: String) = when (signingKey) {
 fun ExtensionStoresContentPreview() {
     val contact = ExtensionStore.Contact("https://repo", null)
     val stores = listOf(
-        ExtensionStore("https://repo", "Animetail", "", ANIMETAIL_SIGNATURE, contact, false),
+        ExtensionStore("https://repo", "TachiRust", "", ANIMETAIL_SIGNATURE, contact, false),
         ExtensionStore("https://repo", "Keiyoushi", "", KEIYOUSHI_SIGNATURE, contact, false),
         ExtensionStore("https://repo", "Other", "", "key2", contact, false),
     )

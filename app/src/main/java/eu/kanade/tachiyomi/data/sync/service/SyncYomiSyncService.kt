@@ -195,6 +195,6 @@ class SyncYomiSyncService(
     }
 
     private companion object {
-        const val APP_NAME = "Animetail"
+        const val APP_NAME = "TachiRust"
     }
 }

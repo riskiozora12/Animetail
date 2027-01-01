@@ -341,7 +341,7 @@ fun WebViewScreenContent(
                                     .clip(MaterialTheme.shapes.small)
                                     .clickable {
                                         uriHandler.openUri(
-                                            "https://aniyomi.org/docs/guides/troubleshooting/#cloudflare",
+                                            "https://github.com/riskiozora12/tachiris",
                                         )
                                     },
                             )

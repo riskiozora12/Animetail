@@ -96,7 +96,7 @@ import tachiyomi.presentation.core.util.collectAsState
 data object SettingsDataScreen : SearchableSettings {
 
     val restorePreferenceKeyString = MR.strings.label_backup
-    const val HELP_URL = "https://aniyomi.org/docs/faq/storage"
+    const val HELP_URL = "https://github.com/riskiozora12/tachiris"
 
     @ReadOnlyComposable
     @Composable
@@ -431,7 +431,7 @@ data object SettingsDataScreen : SearchableSettings {
                 options = exportOptions,
                 onConfirm = { options ->
                     exportOptions = options
-                    saveFileLauncher.launch("animetail_library.csv")
+                    saveFileLauncher.launch("tachirust_library.csv")
                 },
                 onDismissRequest = { showDialog = false },
             )

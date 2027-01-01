@@ -43,9 +43,9 @@
     <string name="special_services">Special Services</string>
     <string name="pref_category_connections">Connections</string>
     <string name="pref_connections_summary">Discord, more to come..</string>
-    <string name="connections_info">Special Services that are unique to Animetail and enhance the way you use the app</string>
+    <string name="connections_info">Special Services that are unique to TachiRust and enhance the way you use the app</string>
     <string name="connections_discord">Discord</string>
-    <string name="connections_discord_info">This Discord Service works through token logging. Use at your own risk. Your token is stored locally and Animetail does not share it anywhere else</string>
+    <string name="connections_discord_info">This Discord Service works through token logging. Use at your own risk. Your token is stored locally and TachiRust does not share it anywhere else</string>
     <string name="pref_discord_rpc">Discord Rich Presence</string>
     <string name="show_chapters_titles_title">Show Episodes/Chapters Titles</string>
     <string name="show_chapters_titles_subtitle">Show the title of the episode/chapter you are reading</string>
@@ -490,8 +490,8 @@
     <string name="pref_remember_track_choices_summary">Starts other episodes and anime of the same extension with the subtitles and audio you last picked, when they offer them. Otherwise full subtitles are picked over signs and songs only</string>
     <string name="pref_video_cache">Video loading and cache</string>
     <string name="pref_video_disk_cache">Disk cache</string>
-    <string name="pref_video_disk_cache_summary">Animetail keeps what you watched for the next time. mpv uses a temporary file: it loads up to 10 minutes ahead, takes up to the size of the video and is deleted when you close it. Applies the next time the player opens. Current: %s</string>
-    <string name="video_disk_cache_animetail">Animetail</string>
+    <string name="pref_video_disk_cache_summary">TachiRust keeps what you watched for the next time. mpv uses a temporary file: it loads up to 10 minutes ahead, takes up to the size of the video and is deleted when you close it. Applies the next time the player opens. Current: %s</string>
+    <string name="video_disk_cache_tachirust">TachiRust</string>
     <string name="video_disk_cache_mpv">mpv (temporary)</string>
     <string name="pref_video_cache_size">Video cache size</string>
     <string name="pref_video_cache_size_summary">Keeps what you watched on the device so it starts instantly next time. If it fails, the video is played without it. Current: %s</string>
@@ -720,7 +720,7 @@
     <string name="google_cast_sheet_subtitle">Pick a TV or Chromecast on your Wi-Fi</string>
     <string name="cast_available_devices">Available devices</string>
     <string name="cast_nothing_playing">Nothing is playing yet</string>
-    <string name="pref_google_cast_custom_picker">Animetail device picker for Google Cast</string>
+    <string name="pref_google_cast_custom_picker">TachiRust device picker for Google Cast</string>
     <string name="pref_google_cast_custom_picker_summary">When off, Google’s own cast dialog is used</string>
     <string name="cast_tv_volume">TV volume</string>
     <string name="cast_mute">Mute</string>
@@ -999,7 +999,7 @@
     <string name="pref_discord_button_message">Discord shows two buttons at most. Automatic links to your tracker, or to the download for entries without tracking</string>
     <string name="discord_button_automatic">Automatic</string>
     <string name="discord_button_tracker">Tracker page</string>
-    <string name="discord_button_download">Download Animetail</string>
+    <string name="discord_button_download">Download TachiRust</string>
     <string name="discord_button_server">Discord server</string>
     <string name="discord_button_none">None</string>
     <string name="discord_view_on_tracker">View on %1$s</string>
@@ -1286,10 +1286,10 @@
     <string name="watch_party_servers">Watch party servers</string>
     <string name="watch_party_servers_summary">Which ones keep your rooms connected, and in which order</string>
     <string name="watch_party_servers_help">Your rooms connect directly whenever possible. If they can\'t, these servers are used in this order: if one fails, the next one is tried. Watching the host\'s video needs a direct connection.</string>
-    <string name="watch_party_server_app">Animetail server</string>
+    <string name="watch_party_server_app">TachiRust server</string>
     <string name="watch_party_server_app_summary">Recommended. The fastest of the ones included. Has the chat, reactions, polls and video sync, with encrypted messages.</string>
     <string name="watch_party_server_public">Public servers</string>
-    <string name="watch_party_server_public_summary">A free alternative run by the community, for when the Animetail server is not available. Has the same features and encrypted messages, with slightly slower responses.</string>
+    <string name="watch_party_server_public_summary">A free alternative run by the community, for when the TachiRust server is not available. Has the same features and encrypted messages, with slightly slower responses.</string>
     <string name="watch_party_server_syncplay">Syncplay servers</string>
     <string name="watch_party_server_syncplay_summary">Also lets people join from a computer with Syncplay. Syncs the video and the chat, without reactions or polls. Not used in rooms with a password.</string>
     <string name="watch_party_syncplay_computer">Join from a computer</string>
@@ -1310,7 +1310,7 @@
     <string name="watch_party_help_expanded">Details shown</string>
     <string name="watch_party_help_collapsed">Details hidden</string>
     <string name="watch_party_help_considerations">Keep in mind</string>
-    <string name="watch_party_help_app_short">Animetail</string>
+    <string name="watch_party_help_app_short">TachiRust</string>
     <string name="watch_party_help_app_best">The best option for almost everyone.</string>
     <string name="watch_party_help_app_fast">The fastest of the ones included: messages and pauses arrive almost instantly.</string>
     <string name="watch_party_help_app_features">Has every feature: chat, reactions, polls and rooms with a password.</string>
@@ -1319,7 +1319,7 @@
     <string name="watch_party_help_public_short">Public</string>
     <string name="watch_party_help_public_best">The best backup if the first one is not available.</string>
     <string name="watch_party_help_public_several">Uses several community servers at once, so the room goes on if one fails.</string>
-    <string name="watch_party_help_public_features">Has the same features as the Animetail server, with nothing to set up.</string>
+    <string name="watch_party_help_public_features">Has the same features as the TachiRust server, with nothing to set up.</string>
     <string name="watch_party_help_public_slower">Messages and pauses take about half a second to arrive.</string>
     <string name="watch_party_help_syncplay_short">Syncplay</string>
     <string name="watch_party_help_syncplay_best">For watching with someone who is on a computer.</string>
@@ -1332,7 +1332,7 @@
     <string name="watch_party_help_own_short">Own</string>
     <string name="watch_party_help_own_best">For groups that watch together often and want their own space.</string>
     <string name="watch_party_help_own_limit">The daily limit is only for your rooms, not shared with the rest of the app.</string>
-    <string name="watch_party_help_own_features">Has the same features and speed as the Animetail server.</string>
+    <string name="watch_party_help_own_features">Has the same features and speed as the TachiRust server.</string>
     <string name="watch_party_help_own_guests">Your guests do not set up anything: the invitation already includes it.</string>
     <string name="watch_party_help_own_setup">It is set up only once, from a phone or a computer, with a free Cloudflare account.</string>
     <string name="watch_party_help_own_address">Whoever gets your invitation can see its address.</string>
@@ -1354,7 +1354,7 @@
     <string name="watch_party_server_edit">Edit your server</string>
     <string name="watch_party_server_name">Name (optional)</string>
     <string name="watch_party_server_show_address">Show address</string>
-    <string name="watch_party_server_own_summary">The same features as the Animetail server, on one you manage. Includes a setup guide.</string>
+    <string name="watch_party_server_own_summary">The same features as the TachiRust server, on one you manage. Includes a setup guide.</string>
     <string name="watch_party_server_check">Test connection</string>
     <string name="watch_party_server_checking">Testing…</string>
     <string name="watch_party_server_works">It works</string>
@@ -1380,9 +1380,9 @@
     <string name="watch_party_you">You</string>
     <string name="watch_party_invite">Invite</string>
     <string name="watch_party_invite_title">Invite others</string>
-    <string name="watch_party_invite_help">In Animetail: More &gt; Watch party &gt; Join. They have to be on the same Wi-Fi network.</string>
+    <string name="watch_party_invite_help">In TachiRust: More &gt; Watch party &gt; Join. They have to be on the same Wi-Fi network.</string>
     <string name="watch_party_invite_short_help">They scan this from More &gt; Watch party &gt; Join</string>
-    <string name="watch_party_share_text">Join my room %s on Animetail. Copy this message, open More &gt; Watch party &gt; Join and tap Paste invitation:</string>
+    <string name="watch_party_share_text">Join my room %s on TachiRust. Copy this message, open More &gt; Watch party &gt; Join and tap Paste invitation:</string>
     <string name="watch_party_qr">QR code to join the room</string>
     <string name="watch_party_leave">Leave</string>
     <string name="watch_party_close_room">Close room</string>
@@ -1695,7 +1695,7 @@
     <string name="watch_party_your_friends">Your friends</string>
     <string name="watch_party_invite_all">Invite everyone</string>
     <string name="watch_party_invite_link">With a link</string>
-    <string name="watch_party_invite_link_summary">Send it in any chat. Tapping it opens the room in Animetail</string>
+    <string name="watch_party_invite_link_summary">Send it in any chat. Tapping it opens the room in TachiRust</string>
     <string name="watch_party_invite_qr">With a QR code</string>
     <string name="watch_party_activity_poll_won">The poll is over. The winner: %s</string>
     <string name="watch_party_activity_poll_tied">The poll is over. Tied: %s</string>

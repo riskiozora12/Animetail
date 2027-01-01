@@ -282,7 +282,7 @@
     <string name="default_anime_category">Подразумевана аниме категорија</string>
     <string name="pref_manga_library_update_categories_details">Манге у искљученим категоријама се неће ажурирати иако су такође у укљученим категоријама.</string>
     <string name="pref_anime_library_update_categories_details">Аниме у искљученим категоријама неће бити ажурирани чак и ако су такође у укљученим категоријама.</string>
-    <string name="unofficial_extension_message_aniyomi">Ово проширење није са званичне листе.</string>
+    <string name="unofficial_extension_message_tachirust">Ово проширење није са званичне листе.</string>
     <string name="unofficial_anime_extension_message">Ово проширење није са званичне листе.</string>
     <string name="episode_download_progress">%1$d%%</string>
     <string name="pref_remove_exclude_categories_manga">Искључене категорије</string>
@@ -394,7 +394,7 @@
     <string name="unseen">Невидљиво</string>
     <string name="label_manga_extension_repos">Репозиторијуми манга екстензија</string>
     <string name="label_anime_extension_repos">Репозиторијуми аниме екстензија</string>
-    <string name="onboarding_storage_action_create_folder">Креирај подразумевану Aniyomi фасциклу</string>
+    <string name="onboarding_storage_action_create_folder">Креирај подразумевану TachiRust фасциклу</string>
     <string name="download_speed_limit">Ограничење брзине преузимања</string>
     <string name="download_speed_limit_hint">Поставите на 0 да бисте онемогућили ограничење брзине.</string>
 </resources>
