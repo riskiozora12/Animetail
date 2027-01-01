@@ -3,34 +3,14 @@
 -- "no such column: scanlator" (old view exposes scanlators/categories/
 -- remote_number, this codebase queries scanlator/category/
 -- remote_chapter_number). Recreate the three views with the definitions in
--- view/*.sq, redo the chapter backfills from the old column formats
--- (remote_scanlators is a JSON list, remote_number is text that can be
--- 'nan' or other garbage), and fill NULLs in columns this codebase reads
--- as NOT NULL. Idempotent: safe on a database that already ran 65.sqm.
+-- view/*.sq and fill NULLs in columns this codebase reads as NOT NULL.
+-- The chapter scanlator/number backfills from the old column formats run
+-- in Kotlin on database open (repairLegacyOverwriteColumns), because the
+-- SQLDelight migration grammar rejects scalar subqueries in UPDATE.
+-- Idempotent: safe on a database that already ran 65.sqm.
 DROP VIEW IF EXISTS updatesView;
 DROP VIEW IF EXISTS libraryView;
 DROP VIEW IF EXISTS historyView;
-
-UPDATE chapter
-SET remote_scanlator = (
-    SELECT nullif(group_concat(value, ', '), '')
-    FROM (SELECT value FROM json_each(chapter.remote_scanlators) ORDER BY key)
-)
-WHERE json_valid(remote_scanlators) = 1 AND json_type(remote_scanlators) = 'array';
-
-UPDATE chapter
-SET remote_scanlator = NULL
-WHERE remote_scanlators IS NULL OR json_valid(remote_scanlators) = 0
-    OR json_type(remote_scanlators) != 'array';
-
-UPDATE chapter
-SET remote_chapter_number = CASE
-    WHEN remote_number IS NULL THEN -1
-    WHEN trim(remote_number) GLOB '*[^0-9.-]*' THEN -1
-    WHEN trim(remote_number) IN ('', '-', '.', '-.') THEN -1
-    WHEN length(trim(remote_number)) - length(replace(trim(remote_number), '.', '')) > 1 THEN -1
-    ELSE CAST(trim(remote_number) AS REAL)
-END;
 
 UPDATE chapter SET remote_date_upload = 0 WHERE remote_date_upload IS NULL;
 UPDATE manga SET state_cover_last_modified = 0 WHERE state_cover_last_modified IS NULL;

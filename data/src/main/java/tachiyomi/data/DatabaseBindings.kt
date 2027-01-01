@@ -29,6 +29,10 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
 import mihon.data.database.DatabaseRepositoryImpl
 import tachiyomi.data.handlers.anime.AndroidAnimeDatabaseHandler
 import tachiyomi.data.handlers.anime.AnimeDatabaseHandler
@@ -68,7 +72,7 @@ object DatabaseBindings {
                 databaseRepository.isMigrating.value = version in 1..<Database.Schema.version
             },
             onOpen = {
-                dropLegacyNotNullColumns()
+                repairLegacyOverwriteColumns()
                 databaseRepository.isMigrating.value = false
             },
         )
@@ -152,14 +156,20 @@ object DatabaseBindings {
 }
 
 /**
- * A database overwritten from TachiRust 2.1.7 carries extra manga/chapter
- * columns that are NOT NULL without a default and that this codebase never
- * writes, so the first insert of a new manga or chapter would crash with a
- * NOT NULL constraint failure. Drop those columns; on a fresh database (or
- * after the first repair) each statement fails harmlessly and is ignored.
- * The scanlator list itself is converted by migration 66 before this runs.
+ * A database overwritten from TachiRust 2.1.7 needs two repairs that the
+ * SQLDelight migration grammar cannot express, so they run here on open:
+ * chapter scanlators are a JSON list in remote_scanlators and the chapter
+ * number is text in remote_number, while this codebase reads the single
+ * remote_scanlator and REAL remote_chapter_number columns added by
+ * migration 65; and extra manga/chapter columns are NOT NULL without a
+ * default and never written here, so the first insert of a new manga or
+ * chapter would crash with a NOT NULL constraint failure. Convert the
+ * chapter fields, then drop the legacy columns. On a fresh database (or
+ * after the first repair) the legacy columns are gone, the read fails
+ * harmlessly, and each drop is ignored.
  */
-internal suspend fun SqlDriver.dropLegacyNotNullColumns() {
+internal suspend fun SqlDriver.repairLegacyOverwriteColumns() {
+    backfillLegacyChapterFields()
     val legacyColumns = listOf(
         "manga" to "remote_alt_titles",
         "manga" to "remote_external_links",
@@ -175,6 +185,57 @@ internal suspend fun SqlDriver.dropLegacyNotNullColumns() {
         try {
             execute(null, "ALTER TABLE $table DROP COLUMN $column", 0).await()
         } catch (_: SQLException) {
+        }
+    }
+}
+
+private suspend fun SqlDriver.backfillLegacyChapterFields() {
+    val rows = try {
+        executeQuery(
+            null,
+            "SELECT id, remote_scanlators, remote_number FROM chapter",
+            { cursor ->
+                QueryResult.AsyncValue {
+                    buildList {
+                        while (cursor.next().await()) {
+                            add(
+                                Triple(
+                                    cursor.getLong(0) ?: 0L,
+                                    cursor.getString(1),
+                                    cursor.getString(2),
+                                ),
+                            )
+                        }
+                    }
+                }
+            },
+            0,
+        ).await()
+    } catch (_: SQLException) {
+        return
+    }
+    if (rows.isEmpty()) return
+    object : SuspendingTransacterImpl(this) {}.transaction {
+        for ((id, scanlators, number) in rows) {
+            val scanlator = scanlators?.let { raw ->
+                try {
+                    Json.parseToJsonElement(raw).jsonArray
+                        .mapNotNull { it.jsonPrimitive.contentOrNull }
+                        .joinToString()
+                        .ifEmpty { null }
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            val chapterNumber = number?.trim()?.toDoubleOrNull()
+                ?.takeUnless { it.isNaN() } ?: -1.0
+            val scanlatorSql = scanlator?.let { "'${it.replace("'", "''")}'" } ?: "NULL"
+            execute(
+                null,
+                "UPDATE chapter SET remote_scanlator = $scanlatorSql, " +
+                    "remote_chapter_number = $chapterNumber WHERE id = $id",
+                0,
+            ).await()
         }
     }
 }
