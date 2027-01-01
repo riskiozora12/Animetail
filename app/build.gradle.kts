@@ -26,13 +26,13 @@ android {
     namespace = "eu.kanade.tachiyomi"
 
     defaultConfig {
-        applicationId = "com.dark.animetailv2"
+        applicationId = "eu.kanade.tachiyomi.sy.rust"
 
-        versionCode = 148
-        versionName = "0.21.2.0"
+        versionCode = 149
+        versionName = "2.2.0"
 
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
-        buildConfigField("Long", "DISCORD_APP_ID", "1173423931865170070L")
+        buildConfigField("Long", "DISCORD_APP_ID", "0L")
         buildConfigField("String", "WATCH_PARTY_KEY", "\"${System.getenv("WATCH_PARTY_KEY").orEmpty()}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
